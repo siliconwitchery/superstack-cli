@@ -1,7 +1,7 @@
 {
   description = "The Superstack command line interface";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:
     let
@@ -10,7 +10,7 @@
         (system: f (import nixpkgs { inherit system; }));
     in {
       packages = forAllSystems (pkgs: rec {
-        superstack = pkgs.buildGoModule {
+        superstack = pkgs.buildGo126Module {
           pname = "superstack";
 
           version = builtins.head (
@@ -47,7 +47,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = with pkgs; [
-            go
+            go_1_26
             gopls
             git
             goreleaser
