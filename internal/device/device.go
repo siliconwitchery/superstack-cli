@@ -163,11 +163,13 @@ func List(invocation api.Invocation, arguments []string) error {
 	fleetWidth := len("FLEET")
 	stateWidth := len("STATE")
 	storageWidth := len("STORAGE")
+	signalWidth := len("SIGNAL")
 	imeiValues := make([]string, len(filtered))
 	nameValues := make([]string, len(filtered))
 	fleetValues := make([]string, len(filtered))
 	stateValues := make([]string, len(filtered))
 	storageValues := make([]string, len(filtered))
+	signalValues := make([]string, len(filtered))
 	lastSeenValues := make([]string, len(filtered))
 
 	for index, device := range filtered {
@@ -218,27 +220,36 @@ func List(invocation api.Invocation, arguments []string) error {
 			storage = fmt.Sprintf("%s / %s", formatByteCount(*device.StorageUsed), formatByteCount(*device.StorageTotal))
 		}
 
+		signal := "-"
+
+		if device.Signal != nil {
+			signal = *device.Signal
+		}
+
 		imeiValues[index] = api.Printable(device.Imei)
 		nameValues[index] = api.Printable(name)
 		fleetValues[index] = api.Printable(fleetName)
 		stateValues[index] = state
 		storageValues[index] = storage
+		signalValues[index] = signal
 		lastSeenValues[index] = lastSeen
 		imeiWidth = max(imeiWidth, len(imeiValues[index]))
 		nameWidth = max(nameWidth, len(nameValues[index]))
 		fleetWidth = max(fleetWidth, len(fleetValues[index]))
 		stateWidth = max(stateWidth, len(stateValues[index]))
 		storageWidth = max(storageWidth, len(storageValues[index]))
+		signalWidth = max(signalWidth, len(signalValues[index]))
 	}
 
-	fmt.Fprintf(invocation.Out, "%-*s  %-*s  %-*s  %-*s  %-*s  %s\n",
+	fmt.Fprintf(invocation.Out, "%-*s  %-*s  %-*s  %-*s  %-*s  %-*s  %s\n",
 		imeiWidth, "IMEI", nameWidth, "NAME", fleetWidth, "FLEET", stateWidth, "STATE",
-		storageWidth, "STORAGE", "LAST SEEN")
+		storageWidth, "STORAGE", signalWidth, "SIGNAL", "LAST SEEN")
 
 	for index := range filtered {
-		fmt.Fprintf(invocation.Out, "%-*s  %-*s  %-*s  %-*s  %-*s  %s\n",
+		fmt.Fprintf(invocation.Out, "%-*s  %-*s  %-*s  %-*s  %-*s  %-*s  %s\n",
 			imeiWidth, imeiValues[index], nameWidth, nameValues[index], fleetWidth, fleetValues[index],
-			stateWidth, stateValues[index], storageWidth, storageValues[index], lastSeenValues[index])
+			stateWidth, stateValues[index], storageWidth, storageValues[index], signalWidth, signalValues[index],
+			lastSeenValues[index])
 	}
 
 	return nil

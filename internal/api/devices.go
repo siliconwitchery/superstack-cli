@@ -13,6 +13,7 @@ type DeviceEntry struct {
 	RunState     *string `json:"run_state"`
 	StorageUsed  *uint64 `json:"storage_used"`
 	StorageTotal *uint64 `json:"storage_total"`
+	Signal       *string `json:"signal"`
 }
 
 func FetchDevices(invocation Invocation) ([]DeviceEntry, error) {
