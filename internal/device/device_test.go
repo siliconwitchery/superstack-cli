@@ -576,3 +576,69 @@ func TestDeviceUnpairArgumentsAndUnknownDevice(t *testing.T) {
 		t.Fatalf("error = %v", err)
 	}
 }
+
+func TestDeviceListShowsNetworkOutages(t *testing.T) {
+	devices := `[{"imei":"111111111111111","name":"roof","fleet_id":3,"last_seen_at":null}]`
+	fleets := `[{"id":3,"name":"pilot","owner":true}]`
+	outage := `{"incidents":[{"title":"Degraded connectivity in Europe","status":"investigating","effect":"may_not_reach","started_at":"2027-01-15T07:00:00Z"}]}`
+
+	for _, test := range []struct {
+		name       string
+		arguments  []string
+		status     int
+		incidents  string
+		wantShown  []string
+		wantHidden []string
+	}{
+		{name: "an outage follows the table", status: http.StatusOK, incidents: outage,
+			wantShown: []string{"roof", "\n\nCellular provider outage since 15 Jan 07:00 UTC: Degraded connectivity in Europe\n  Devices may not reach Superstack.\n"}},
+		{name: "an outage that delays work says so", status: http.StatusOK,
+			incidents: `{"incidents":[{"title":"API errors","effect":"next_check_in","started_at":"2027-01-15T07:00:00Z"}]}`,
+			wantShown: []string{"\n\nCellular provider outage since 15 Jan 07:00 UTC: API errors\n  Devices pick up work only at their next check-in, up to 15 minutes later.\n"}},
+		{name: "an unreadable start time leaves it out", status: http.StatusOK,
+			incidents: `{"incidents":[{"title":"Operator down","effect":"may_not_reach","started_at":"yesterday"}]}`,
+			wantShown: []string{"\n\nCellular provider outage: Operator down\n  Devices may not reach Superstack.\n"}},
+		{name: "no outage adds nothing", status: http.StatusOK, incidents: `{"incidents":[]}`,
+			wantShown: []string{"roof"}, wantHidden: []string{"outage"}},
+		{name: "an unreadable network status still lists the devices", status: http.StatusServiceUnavailable, incidents: "the server could not read the cellular network's status",
+			wantShown: []string{"roof"}, wantHidden: []string{"outage", "could not"}},
+		{name: "a server without network status still lists the devices", status: http.StatusNotFound, incidents: "404 page not found",
+			wantShown: []string{"roof"}, wantHidden: []string{"outage", "404"}},
+		{name: "json leaves the outage out", arguments: []string{"--json"}, status: http.StatusOK, incidents: outage,
+			wantShown: []string{`"imei":"111111111111111"`}, wantHidden: []string{"outage", "Degraded"}},
+		{name: "a title with control characters is escaped", status: http.StatusOK,
+			incidents: `{"incidents":[{"title":"\u001b[2K\rhidden"}]}`,
+			wantShown: []string{`\x1b[2K\rhidden`}, wantHidden: []string{"\x1b"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			mux := http.NewServeMux()
+			mux.HandleFunc("GET /devices", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, devices) })
+			mux.HandleFunc("GET /fleets", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, fleets) })
+			mux.HandleFunc("GET /network/incidents", func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(test.status)
+				fmt.Fprint(w, test.incidents)
+			})
+			invocation, out := apitest.LoggedInInvocation(t, mux)
+
+			err := List(invocation, test.arguments)
+
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			printed := out.String()
+
+			for _, want := range test.wantShown {
+				if !strings.Contains(printed, want) {
+					t.Errorf("output %q omits %q", printed, want)
+				}
+			}
+
+			for _, hidden := range test.wantHidden {
+				if strings.Contains(printed, hidden) {
+					t.Errorf("output %q includes %q", printed, hidden)
+				}
+			}
+		})
+	}
+}
