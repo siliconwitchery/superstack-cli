@@ -50,8 +50,8 @@ var sections = []dispatch.Section{
 				Details: "The IMEI is the 15-digit number printed on the device. Press the\n" +
 					"pairing button on the device within 60 seconds of running this."},
 			{Name: "device list", Arguments: "[fleet_id] [--json]", Summary: "List devices with their run state, storage, signal and last seen", Run: device.List,
-				Details: "Also shows any outage the cellular network reports, which may keep\n" +
-					"devices from Superstack. --json leaves it out."},
+				Details: "Also shows any outage the cellular network reports, and what it\n" +
+					"means for devices. --json leaves it out."},
 			{Name: "device rename", Arguments: "<imei> <new_name>", Summary: "Rename a device", Run: device.Rename},
 			{Name: "device unpair", Arguments: "<imei>", Summary: "Remove a device from its fleet", Run: device.Unpair,
 				Details: "Asks first. The device wipes its code and waits to be paired again."},

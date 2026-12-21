@@ -259,11 +259,17 @@ func List(invocation api.Invocation, arguments []string) error {
 		return nil
 	}
 
-	fmt.Fprintln(invocation.Out)
-	fmt.Fprintln(invocation.Out, "The cellular network reports an outage, which may keep devices from Superstack:")
-
 	for _, incident := range incidents {
-		fmt.Fprintf(invocation.Out, "  %s\n  %s\n", api.Printable(incident.Title), api.Printable(incident.Url))
+		fmt.Fprintf(invocation.Out, "\nNetwork outage: %s\n", api.Printable(incident.Title))
+
+		switch incident.Effect {
+		case "may_not_reach":
+			fmt.Fprintln(invocation.Out, "  Devices may not reach Superstack.")
+		case "next_check_in":
+			fmt.Fprintln(invocation.Out, "  Devices pick up work only at their next check-in, up to 15 minutes later.")
+		}
+
+		fmt.Fprintf(invocation.Out, "  %s\n", api.Printable(incident.Url))
 	}
 
 	return nil
