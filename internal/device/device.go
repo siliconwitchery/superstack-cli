@@ -260,7 +260,14 @@ func List(invocation api.Invocation, arguments []string) error {
 	}
 
 	for _, incident := range incidents {
-		fmt.Fprintf(invocation.Out, "\nNetwork outage: %s\n", api.Printable(incident.Title))
+		since := ""
+		startedAt, err := time.Parse(time.RFC3339, incident.StartedAt)
+
+		if err == nil {
+			since = startedAt.UTC().Format(" since 2 Jan 15:04 UTC")
+		}
+
+		fmt.Fprintf(invocation.Out, "\nCellular provider outage%s: %s\n", since, api.Printable(incident.Title))
 
 		switch incident.Effect {
 		case "may_not_reach":
@@ -268,8 +275,6 @@ func List(invocation api.Invocation, arguments []string) error {
 		case "next_check_in":
 			fmt.Fprintln(invocation.Out, "  Devices pick up work only at their next check-in, up to 15 minutes later.")
 		}
-
-		fmt.Fprintf(invocation.Out, "  %s\n", api.Printable(incident.Url))
 	}
 
 	return nil

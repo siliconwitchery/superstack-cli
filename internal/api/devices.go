@@ -47,9 +47,9 @@ func FetchDevices(invocation Invocation) ([]DeviceEntry, error) {
 }
 
 type NetworkIncident struct {
-	Title  string `json:"title"`
-	Effect string `json:"effect"`
-	Url    string `json:"url"`
+	Title     string `json:"title"`
+	Effect    string `json:"effect"`
+	StartedAt string `json:"started_at"`
 }
 
 func FetchNetworkIncidents(invocation Invocation) ([]NetworkIncident, error) {
