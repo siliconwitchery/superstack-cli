@@ -155,7 +155,7 @@ func Upload(invocation api.Invocation, arguments []string) error {
 			return api.ServerError(response)
 		}
 
-		fmt.Fprintf(invocation.Out, "Uploaded %d %s to device %s. %s at its next check-in.\n",
+		fmt.Fprintf(invocation.Out, "Uploaded %d %s to device %s. %s, usually within seconds.\n",
 			len(collected), fileNoun, target, arrival)
 
 		return nil
@@ -181,7 +181,7 @@ func Upload(invocation api.Invocation, arguments []string) error {
 		deviceNoun = "device"
 	}
 
-	fmt.Fprintf(invocation.Out, "Uploaded %d %s to %d %s in fleet %d. %s at each device's next check-in.\n",
+	fmt.Fprintf(invocation.Out, "Uploaded %d %s to %d %s in fleet %d. %s at each device, usually within seconds.\n",
 		len(collected), fileNoun, result.Devices, deviceNoun, fleetID, arrival)
 
 	return nil

@@ -157,14 +157,14 @@ func TestDevUploadsOnChangeAndFollowsTheLog(t *testing.T) {
 			target:       "354820091234567",
 			watchFile:    true,
 			wantQueries:  []string{"imei=354820091234567&last=1", "after=2&imei=354820091234567"},
-			wantUploaded: "Uploaded 1 file to device 354820091234567. It arrives at its next check-in.\n",
+			wantUploaded: "Uploaded 1 file to device 354820091234567. It arrives, usually within seconds.\n",
 			wantRefusal:  "does not exist",
 		},
 		{
 			name:         "a directory to a fleet",
 			target:       "3",
 			wantQueries:  []string{"last=1", "after=2"},
-			wantUploaded: "Uploaded 1 file to 2 devices in fleet 3. It arrives at each device's next check-in.\n",
+			wantUploaded: "Uploaded 1 file to 2 devices in fleet 3. It arrives at each device, usually within seconds.\n",
 			wantRefusal:  "there are no files to upload",
 		},
 	}

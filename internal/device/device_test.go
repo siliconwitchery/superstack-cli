@@ -421,9 +421,9 @@ func TestDeviceStartStopAndRestart(t *testing.T) {
 		wantRequest string
 		wantOutput  string
 	}{
-		{"start", Start, "POST /devices/354820091234567/start", "Device 354820091234567 starts its code at its next check-in.\n"},
-		{"stop", Stop, "POST /devices/354820091234567/stop", "Device 354820091234567 stops its code at its next check-in.\n"},
-		{"restart", Restart, "POST /devices/354820091234567/restart", "Device 354820091234567 restarts its code at its next check-in.\n"},
+		{"start", Start, "POST /devices/354820091234567/start", "Device 354820091234567 starts its code, usually within seconds.\n"},
+		{"stop", Stop, "POST /devices/354820091234567/stop", "Device 354820091234567 stops its code, usually within seconds.\n"},
+		{"restart", Restart, "POST /devices/354820091234567/restart", "Device 354820091234567 restarts its code, usually within seconds.\n"},
 	}
 
 	tests := []struct {

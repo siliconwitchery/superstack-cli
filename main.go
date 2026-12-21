@@ -54,11 +54,11 @@ var sections = []dispatch.Section{
 			{Name: "device unpair", Arguments: "<imei>", Summary: "Remove a device from its fleet", Run: device.Unpair,
 				Details: "Asks first. The device wipes its code and waits to be paired again."},
 			{Name: "device start", Arguments: "<imei>", Summary: "Start the code on a device", Run: device.Start,
-				Details: "The device starts its code at its next check-in."},
+				Details: "The device starts its code, usually within seconds."},
 			{Name: "device stop", Arguments: "<imei>", Summary: "Stop the code on a device", Run: device.Stop,
-				Details: "The device stops its code at its next check-in."},
+				Details: "The device stops its code, usually within seconds."},
 			{Name: "device restart", Arguments: "<imei>", Summary: "Restart the code on a device", Run: device.Restart,
-				Details: "The device restarts its code at its next check-in."},
+				Details: "The device restarts its code, usually within seconds."},
 		},
 	},
 	{
@@ -69,7 +69,7 @@ var sections = []dispatch.Section{
 					"fleet. The files must include main.lua. A file goes to the top level of\n" +
 					"the device under its own name. A directory's contents go to the top\n" +
 					"level, keeping the folders inside it, except names that start with a\n" +
-					"dot. Each device picks up the code at its next check-in."},
+					"dot. Each device usually picks up the code within seconds."},
 			{Name: "download", Arguments: "<imei> <path>", Summary: "Download the code last uploaded to a device into <path>", Run: files.Download,
 				Details: "Asks before replacing a file that already exists in <path>."},
 			{Name: "dev", Arguments: "<imei|fleet_id> <file> ...", Summary: "Upload on every change, and follow the log from the first upload", Run: dev.Dev,
