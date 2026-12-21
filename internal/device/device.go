@@ -460,7 +460,7 @@ func sendInstruction(invocation api.Invocation, arguments []string, instruction 
 		return api.ServerError(response)
 	}
 
-	fmt.Fprintf(invocation.Out, "Device %s %ss its code at its next check-in.\n", imei, instruction)
+	fmt.Fprintf(invocation.Out, "Device %s %ss its code, usually within seconds.\n", imei, instruction)
 
 	return nil
 }

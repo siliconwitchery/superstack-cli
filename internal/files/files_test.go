@@ -65,14 +65,14 @@ func TestUpload(t *testing.T) {
 			wantFiles: map[string]string{
 				"main.lua": "print(1)", "lib/sensor.lua": "return 2", "notes/threshold.txt": "3", "config.txt": "interval=5",
 			},
-			wantOutput: "Uploaded 4 files to device 354820091234567. They arrive at its next check-in.\n",
+			wantOutput: "Uploaded 4 files to device 354820091234567. They arrive, usually within seconds.\n",
 		},
 		{
 			name:       "one file to a fleet",
 			arguments:  []string{"3", filepath.Join(project, "main.lua")},
 			wantPath:   "/fleets/3/files",
 			wantFiles:  map[string]string{"main.lua": "print(1)"},
-			wantOutput: "Uploaded 1 file to 2 devices in fleet 3. It arrives at each device's next check-in.\n",
+			wantOutput: "Uploaded 1 file to 2 devices in fleet 3. It arrives at each device, usually within seconds.\n",
 		},
 	}
 
