@@ -252,6 +252,20 @@ func List(invocation api.Invocation, arguments []string) error {
 			lastSeenValues[index])
 	}
 
+	incidents, err := api.FetchNetworkIncidents(invocation)
+
+	// The devices still list when the network's status cannot be read
+	if err != nil || len(incidents) == 0 {
+		return nil
+	}
+
+	fmt.Fprintln(invocation.Out)
+	fmt.Fprintln(invocation.Out, "The cellular network reports an outage, which may keep devices from Superstack:")
+
+	for _, incident := range incidents {
+		fmt.Fprintf(invocation.Out, "  %s\n  %s\n", api.Printable(incident.Title), api.Printable(incident.Url))
+	}
+
 	return nil
 }
 

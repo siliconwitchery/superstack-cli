@@ -576,3 +576,63 @@ func TestDeviceUnpairArgumentsAndUnknownDevice(t *testing.T) {
 		t.Fatalf("error = %v", err)
 	}
 }
+
+func TestDeviceListShowsNetworkOutages(t *testing.T) {
+	devices := `[{"imei":"111111111111111","name":"roof","fleet_id":3,"last_seen_at":null}]`
+	fleets := `[{"id":3,"name":"pilot","owner":true}]`
+	outage := `{"incidents":[{"title":"Degraded connectivity in Europe","status":"investigating","url":"https://status.example.com/incidents/1","updates":[]}]}`
+
+	for _, test := range []struct {
+		name       string
+		arguments  []string
+		status     int
+		incidents  string
+		wantShown  []string
+		wantHidden []string
+	}{
+		{name: "an outage follows the table", status: http.StatusOK, incidents: outage,
+			wantShown: []string{"roof", "\n\nThe cellular network reports an outage, which may keep devices from Superstack:\n  Degraded connectivity in Europe\n  https://status.example.com/incidents/1\n"}},
+		{name: "no outage adds nothing", status: http.StatusOK, incidents: `{"incidents":[]}`,
+			wantShown: []string{"roof"}, wantHidden: []string{"outage"}},
+		{name: "an unreadable network status still lists the devices", status: http.StatusServiceUnavailable, incidents: "the server could not read the cellular network's status",
+			wantShown: []string{"roof"}, wantHidden: []string{"outage", "could not"}},
+		{name: "a server without network status still lists the devices", status: http.StatusNotFound, incidents: "404 page not found",
+			wantShown: []string{"roof"}, wantHidden: []string{"outage", "404"}},
+		{name: "json leaves the outage out", arguments: []string{"--json"}, status: http.StatusOK, incidents: outage,
+			wantShown: []string{`"imei":"111111111111111"`}, wantHidden: []string{"outage", "Degraded"}},
+		{name: "a title with control characters is escaped", status: http.StatusOK,
+			incidents: `{"incidents":[{"title":"\u001b[2K\rhidden","url":"https://status.example.com/incidents/1"}]}`,
+			wantShown: []string{`\x1b[2K\rhidden`}, wantHidden: []string{"\x1b"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			mux := http.NewServeMux()
+			mux.HandleFunc("GET /devices", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, devices) })
+			mux.HandleFunc("GET /fleets", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, fleets) })
+			mux.HandleFunc("GET /network/incidents", func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(test.status)
+				fmt.Fprint(w, test.incidents)
+			})
+			invocation, out := apitest.LoggedInInvocation(t, mux)
+
+			err := List(invocation, test.arguments)
+
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			printed := out.String()
+
+			for _, want := range test.wantShown {
+				if !strings.Contains(printed, want) {
+					t.Errorf("output %q omits %q", printed, want)
+				}
+			}
+
+			for _, hidden := range test.wantHidden {
+				if strings.Contains(printed, hidden) {
+					t.Errorf("output %q includes %q", printed, hidden)
+				}
+			}
+		})
+	}
+}

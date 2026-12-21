@@ -45,3 +45,40 @@ func FetchDevices(invocation Invocation) ([]DeviceEntry, error) {
 
 	return devices, nil
 }
+
+type NetworkIncident struct {
+	Title string `json:"title"`
+	Url   string `json:"url"`
+}
+
+func FetchNetworkIncidents(invocation Invocation) ([]NetworkIncident, error) {
+	request, err := AuthenticatedRequest(invocation, http.MethodGet, "/network/incidents", nil)
+
+	if err != nil {
+		return nil, err
+	}
+
+	response, err := invocation.Client.Do(request)
+
+	if err != nil {
+		return nil, errors.New("the server could not be reached, check your internet access")
+	}
+
+	defer response.Body.Close()
+
+	if response.StatusCode != http.StatusOK {
+		return nil, ServerError(response)
+	}
+
+	network := struct {
+		Incidents []NetworkIncident `json:"incidents"`
+	}{}
+
+	err = Decode(response, &network)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return network.Incidents, nil
+}
