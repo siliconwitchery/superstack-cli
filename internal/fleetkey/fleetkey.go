@@ -66,7 +66,7 @@ func Create(invocation api.Invocation, arguments []string) error {
 		return errors.New("the fleet key was not created, try again")
 	}
 
-	fmt.Fprintf(invocation.Out, "Created fleet key %d.\n\n  %s\n\nAnyone holding it can send data to the fleet, and you will not see it again.\n", created.Id, api.Printable(created.FleetKey))
+	fmt.Fprintf(invocation.Out, "Created fleet key %d.\n\n  %s\n\nCopy it now, because you will not see it again. Anyone holding it can send messages to the fleet and read what its devices send.\n", created.Id, api.Printable(created.FleetKey))
 
 	return nil
 }
