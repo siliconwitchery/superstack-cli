@@ -16,7 +16,7 @@ import (
 	"github.com/siliconwitchery/superstack-cli/internal/tail"
 )
 
-const version = "0.0.11"
+const version = "0.0.12"
 
 var sections = []dispatch.Section{
 	{
